@@ -39,11 +39,16 @@ def show():
             if prod_col2.button("➕ Añadir", key=f"add_{row['id']}"):
                 # Añadir producto al carrito
                 item_in_cart = next((item for item in st.session_state.cart if item["id"] == row["id"]), None)
-                if item_in_cart:
-                    item_in_cart["cantidad"] += 1
+
+                # Chequear el stock ANTES de añadir
+                if item_in_cart and item_in_cart["cantidad"] >= row["stock"]:
+                    st.warning(f"No hay más stock disponible para {row['nombre_producto']}.")
                 else:
-                    st.session_state.cart.append({"id": row['id'], "nombre": row['nombre_producto'], "precio": row['precio'], "cantidad": 1})
-                st.rerun()
+                    if item_in_cart:
+                        item_in_cart["cantidad"] += 1
+                    else:
+                        st.session_state.cart.append({"id": row['id'], "nombre": row['nombre_producto'], "precio": row['precio'], "cantidad": 1})
+                    st.rerun()
 
     with col2:
         st.header("3. Carrito de Compra")
